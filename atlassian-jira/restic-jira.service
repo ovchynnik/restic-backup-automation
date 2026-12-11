@@ -1,0 +1,18 @@
+[Unit]
+Description=Restic backup for Jira DC
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/restic/jira.env
+ExecStart=/usr/bin/restic backup --files-from=/etc/restic/restic-jira.files --exclude-file=/etc/restic/restic-excludes.txt --tag jira-dc-files
+StandardOutput=journal
+StandardError=journal
+User=root
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

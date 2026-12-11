@@ -1,0 +1,3 @@
+/data/jira
+/opt/atlassian/jira/bin/setenv.sh
+/opt/atlassian/jira/conf/server.xml

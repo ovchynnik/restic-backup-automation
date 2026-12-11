@@ -1,0 +1,19 @@
+[Unit]
+Description=Restic cleanup of old backups
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/restic/jira.env
+ExecStart=/usr/bin/restic forget --tag jira-dc-files --keep-within 30d --prune
+ExecStart=/usr/bin/restic forget --tag mysql-jiradb-dc --keep-within 30d --prune
+StandardOutput=journal
+StandardError=journal
+User=root
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

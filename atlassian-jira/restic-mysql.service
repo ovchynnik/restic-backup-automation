@@ -1,0 +1,18 @@
+[Unit]
+Description=Restic backup for MySQL Jira database
+Wants=network-online.target
+After=network-online.target mysql.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/restic/jira.env
+ExecStart=/opt/restic-jira/backup-mysql.sh
+StandardOutput=journal
+StandardError=journal
+User=root
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

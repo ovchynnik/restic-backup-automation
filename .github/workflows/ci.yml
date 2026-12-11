@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Secret scan
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp --tmpfs /tmp:rw,nosuid,nodev,noexec   --mount "type=bind,source=$PWD,target=/source,readonly"   --entrypoint gitleaks ghcr.io/gitleaks/gitleaks:v8.30.1   dir /source --redact=100 --no-banner --no-color --ignore-gitleaks-allow
+      - name: Bash syntax and ShellCheck
+        run: |
+          while IFS= read -r -d '' file; do
+            bash -n "$file"
+            docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp --mount "type=bind,source=$PWD,target=/mnt,readonly" -w /mnt koalaman/shellcheck:v0.11.0 --severity=error "$file"
+          done < <(find . -type f -name '*.sh' -print0)
+      - name: Behavioral tests
+        run: |
+          bash tests/test.sh
+      - name: Systemd calendar
+        run: |
+          for file in atlassian-jira/*.timer; do
+            systemd-analyze calendar "$(sed -n 's/^OnCalendar=//p' "$file")" >/dev/null
+          done

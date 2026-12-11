@@ -1,0 +1,8 @@
+/data/jira/caches
+/data/jira/tmp
+/data/jira/log
+/data/jira/analytics-logs
+/data/jira/monitor
+/data/jira/export
+/data/jira/plugins/.osgi-plugins
+/data/jira/plugins/.bundled-plugin-cache

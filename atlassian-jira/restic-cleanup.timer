@@ -1,0 +1,12 @@
+[Unit]
+Description=Run restic cleanup weekly
+After=network.target
+
+[Timer]
+OnCalendar=Sun *-*-* 06:00:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=restic-cleanup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,4 @@
+[client]
+user=REPLACE_WITH_BACKUP_USER
+password=REPLACE_LOCALLY
+host=localhost
